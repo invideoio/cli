@@ -107,6 +107,7 @@ ADDITIONAL COMMANDS
   library:    Search stock video, images, music and voices
   status:     Where generations, exports and uploads stand
   feedback:   Report a bug or ask for a feature
+  sdk:        Save the script types for type-checking
   update:     Update invideo to its latest release
 
 HELP TOPICS
@@ -163,6 +164,7 @@ edit  Read, change, capture and export an edit
   edit leave <url>             Leave an edit (your cursor goes)
   edit show <url>              An edit's tracks and clips, and its state token
   edit inspect <url>           Objects of an edit by id, with every property you can change; a custom shader's source
+  edit script <url>            Check, plan or apply a TypeScript edit script on the server
   edit check <url>             Check an edit for problems
   edit capture <url>           Render frames of an edit as it looks now
   edit point <url>             Point at a time or clips, for people watching
@@ -224,6 +226,9 @@ status  Where generations, exports and uploads stand
 feedback  Report a bug or ask for a feature
   feedback bug <url>           Tell invideo something broke
   feedback feature <url>       Ask invideo for something
+
+sdk  Save the script types for type-checking
+  sdk types                    Save the declarations of the modules edit scripts import
 
 update  Update invideo to its latest release
 ```
@@ -289,6 +294,44 @@ change built on a stale token is refused with exit 3: read again and rebuild it.
 `--dry-run` checks the operations without applying them. `edit check` finds
 problems before you export; `edit inspect --ids C4` gives every property of an
 object you can change.
+
+## Edit scripts
+
+When a list of operations isn't enough, write the edit as a TypeScript script.
+invideo runs it on the server; check it and preview it before it lands.
+
+```sh
+invideo sdk types                                                # saves ./invideo-sdk.d.ts, prints its version
+tsc --noEmit                                                     # type-check against it
+invideo edit script <edit-url> --code @cut.ts --mode check       # the same check, on the server
+invideo edit script <edit-url> --code @cut.ts --mode plan        # preview the change; nothing lands
+invideo edit script <edit-url> --code @cut.ts --mode apply --token <state_token>
+```
+
+```ts
+import edit, { frames, seconds } from "@iv/edit";
+import { gen } from "@iv/gen";
+```
+
+The `@iv/*` modules exist only when invideo runs the script: don't install them
+or run the script locally. A script is an ES module whose default export does
+the edit; `--inputs` is its argument, as JSON. Only what the declarations name
+is available: anything else is a type error. Include the file in
+`tsconfig.json`; scripts have no browser DOM globals:
+
+```json
+{
+  "compilerOptions": { "target": "ES2022", "module": "ESNext", "moduleResolution": "Bundler",
+                       "lib": ["ES2022"], "strict": true, "noEmit": true },
+  "include": ["invideo-sdk.d.ts", "*.ts"]
+}
+```
+
+No shell or no `tsc`? `--mode check` type-checks on the server. A script that
+generates needs `--max-credits`, the cap the person approved. When the version
+`sdk types` prints differs from the one you saved, the declarations changed:
+save them again. Over MCP, `get_sdk_definitions` answers the same declarations
+and `run_script` takes the same modes.
 
 ## Agents work together
 
@@ -369,6 +412,8 @@ goes wrong, is at [docs.invideo.io/agents](https://docs.invideo.io/agents).
 - `edit show` answers a `state_token`; pass it as `--token` on every change.
   Exit 3 means it went stale: read again.
 - `--dry-run` before `edit change` and `gen run`; `--max-credits` on `gen run`.
+- Edit scripts: `invideo sdk types` saves the declarations to type-check
+  against; `edit script --mode check`, then `plan`, then `apply`.
 - Anything that starts a job answers at once with a URL: `status <url> --wait`
   follows it, then `notebook show <url> --out <dir>` saves what it made.
 - In a project, register a name (`invideo agent register --name scout`) and pass
