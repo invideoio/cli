@@ -148,27 +148,63 @@ Generating: `gen models <project-url> --query "lip sync" --json` finds a model,
 `status <sequence-url> --wait --json` and
 `notebook show <sequence-url> --out . --json`.
 
+## Edit scripts
+
+When a list of operations isn't enough, write the edit as a TypeScript script
+that invideo runs on the server:
+
+```sh
+invideo sdk types --json                                           # .path (./invideo-sdk.d.ts), .version
+invideo edit script <edit-url> --code @cut.ts --mode check --json  # type-checks on the server
+invideo edit script <edit-url> --code @cut.ts --mode plan --json   # previews the change and its credits; nothing lands
+invideo edit script <edit-url> --code @cut.ts --mode apply --token <state_token> --json
+```
+
+- Scripts import from `@iv/*`: `import edit, { frames, seconds } from "@iv/edit"; import { gen } from "@iv/gen"`.
+  These modules exist only when invideo runs the script: do not install them
+  or run the script locally. The default export does the edit; `--inputs` is
+  its argument, as JSON. Only what the declarations name is available:
+  anything else is a type error.
+- With a shell, include `invideo-sdk.d.ts` in `tsconfig.json` (`"target":
+  "ES2022", "module": "ESNext", "moduleResolution": "Bundler", "lib":
+  ["ES2022"], "strict": true, "noEmit": true`; scripts have no browser DOM
+  globals) and run `tsc --noEmit`. Without one, `--mode check` type-checks the
+  script on the server.
+- `--mode plan` previews the change and the credits it would spend without
+  changing anything; `--mode apply` takes the `--token` from your latest
+  `edit show`. A script that generates needs `--max-credits`: the cap the
+  person approved, at least what plan says. Never raise it on your own.
+- When the version `sdk types` prints differs from the one you saved, the
+  declarations changed: save them again. `--version 1.0` pins a release line;
+  `--modules @iv/edit` saves fewer.
+- Over MCP, `get_sdk_definitions` answers the same declarations (look up a
+  name, or search), and `run_script` takes the same modes.
+
 ## What mutates and what spends
 
 Safe to run freely: every `show`, `list`, `catalog`, `inspect`, `check`,
 `capture`, `media metadata`, `media video.frames`, the `media audio.*` reads
 (all but `audio.transcript`), `search`, `status`, `models`, `model`, `inbox`,
-and any `--dry-run`.
+`edit script --mode check` and `--mode plan`, `sdk types` (it writes only the
+file it names), and any `--dry-run`.
 
-Changes the project: `edit change`, `edit new`, `branch *`, `asset upload`,
-`asset add`, `context write`, `context edit`, `notebook new-page`, `notebook
-mark`, `export *`, `agent register`, `agent message`, `project new`, `rename`,
-`media document.pages`, and every `media` command that makes a new file.
+Changes the project: `edit change`, `edit script --mode apply`, `edit new`,
+`branch *`, `asset upload`, `asset add`, `context write`, `context edit`,
+`notebook new-page`, `notebook mark`, `export *`, `agent register`,
+`agent message`, `project new`, `rename`, `media document.pages`, and every `media`
+command that makes a new file.
 
-Spends the person's credits: `gen run`, `asset add --stock`,
+Spends the person's credits: `gen run`, `edit script --mode apply` when the
+script generates, `asset add --stock`,
 `media audio.transcript` and `media describe` (priced by the file's length;
 reading one already made is free), `media ask`, and the `media` commands that
 run a model
 (`audio.separate`, `audio.clean`, `video.upscale`, `image.upscale`,
 `video.removeBackground`, `image.removeBackground`). The other `media`
 commands that make a file, like `video.trim`, are free.
-Cap `gen run` and those `media` commands with `--max-credits`; `--dry-run`
-prices them first. `edit export` is free, and changes the project.
+Cap `gen run`, `edit script` and those `media` commands with `--max-credits`;
+`--dry-run` prices them first (`--mode plan` for a script). `edit export` is
+free, and changes the project.
 
 ## Working with other agents
 
