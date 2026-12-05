@@ -63,7 +63,7 @@ Lists come with `next_offset` when there is more; pass it as `--offset`.
 An error is one object on stderr:
 
 ```json
-{"status":"refused","code":"revision_conflict","message":"Someone's change landed since your read. Read the edit again (`invideo edit show`) and build the change from what is there now.","url":"https://invideo.io/@ws/launch/tree/main/seq-1.1"}
+{"status":"refused","code":"snapshot_conflict","message":"What you were reading changed since its first page. Read it again from --offset 0, without --snapshot.","url":"https://invideo.io/@ws/launch/tree/main/seq-1.1"}
 ```
 
 ## Exit codes
@@ -73,7 +73,7 @@ An error is one object on stderr:
 | 0 | ok | |
 | 1 | failed (ours, or unknown) | read `message` |
 | 2 | usage, or a request that can't be done as asked | fix the command |
-| 3 | conflict: the edit changed since your read | `edit show` again, rebuild the change |
+| 3 | what you read changed: a paged read's snapshot, a custom effect or transition, or what a change points at | read it again, then retry |
 | 4 | not signed in | `invideo auth login` |
 | 5 | a limit: credits or quota | stop; tell the person |
 | 6 | held by moderation: a safety review, not a refusal | wait; `status <url>` again; do not resend. If it ends `failed`, change the input it flagged |
