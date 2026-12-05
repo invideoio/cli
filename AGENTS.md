@@ -156,10 +156,11 @@ Generating: `gen models <project-url> --query "lip sync" --json` finds a model,
 Safe to run freely: every `show`, `list`, `catalog`, `inspect`, `check`,
 `capture`, `media metadata`, `media video.frames`, the `media audio.*` reads
 (all but `audio.transcript`), `search`, `status`, `models`, `model`, `inbox`,
-and any `--dry-run`.
+`edit script --mode check` and `edit script --mode plan` (the default), and any
+`--dry-run`.
 
-Changes the project: `edit change`, `edit new`, `branch *`, `asset upload`,
-`asset add`, `context write`, `context edit`, `notebook new-page`, `notebook
+Changes the project: `edit script --mode apply`, `edit change`, `edit new`,
+`branch *`, `asset upload`, `asset add`, `context write`, `context edit`, `notebook new-page`, `notebook
 mark`, `export *`, `agent register`, `agent message`, `project new`, `rename`,
 `media document.pages`, and every `media` command that makes a new file.
 
@@ -170,8 +171,10 @@ run a model
 (`audio.separate`, `audio.clean`, `video.upscale`, `image.upscale`,
 `video.removeBackground`, `image.removeBackground`). The other `media`
 commands that make a file, like `video.trim`, are free.
-Cap `gen run` and those `media` commands with `--max-credits`; `--dry-run`
-prices them first. `edit export` is free, and changes the project.
+`edit script --mode apply` spends credits only when the script runs generators;
+cap it with `--max-credits`. Cap `gen run` and those `media` commands with
+`--max-credits` too; `--dry-run` prices them first. `edit export` is free, and
+changes the project.
 
 ## Working with other agents
 
