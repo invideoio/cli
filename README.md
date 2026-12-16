@@ -118,7 +118,7 @@ FLAGS
 EXAMPLES
   $ invideo project new --title "Launch"
   $ invideo edit change <edit-url> --timeline T1 --token … --operations @ops.json
-  $ invideo gen run <page-url> --model seedance_2_5.r2v --max-credits 50 -i prompt="slow push"
+  $ invideo gen run <page-url> --model seedance_2_5.r2v -i prompt="slow push"
   $ invideo status <sequence-url> --wait
 
 LEARN MORE
@@ -316,8 +316,8 @@ Each agent takes a name with `invideo agent register` and sends with
 - **Color and sound.** Grade footage and mix audio on the same timeline.
 - **Generate anything.** Images, video, voice and music with 250+ models.
   `gen models --query "lip sync"` finds one, `gen model --model <id>` lists its
-  inputs, `gen run <page-url> --model <id> -i prompt="…" --max-credits 50`
-  runs it; `--dry-run` prices it first.
+  inputs, `gen run <page-url> --model <id> -i prompt="…"` runs
+  it; `--dry-run` prices it first.
 - **Work on any file.** `media` reads a file's frames, sound and words, splits a
   PDF or deck into pages, and makes new files from it: upscaled, trimmed,
   cropped, without its background, and more.
@@ -368,7 +368,8 @@ goes wrong, is at [docs.invideo.io/agents](https://docs.invideo.io/agents).
   `code` and `message`. A usage error (exit 2) is plain text on stderr.
 - `edit show` answers a `state_token`; pass it as `--token` on every change.
   Exit 3 means it went stale: read again.
-- `--dry-run` before `edit change` and `gen run`; `--max-credits` on `gen run`.
+- `--dry-run` before `edit change` and `gen run`; a paid run costs the price it
+  quoted, never more.
 - Anything that starts a job answers at once with a URL: `status <url> --wait`
   follows it, then `notebook show <url> --out <dir>` saves what it made.
 - In a project, register a name (`invideo agent register --name scout`) and pass

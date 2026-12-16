@@ -32,8 +32,7 @@ facts from the binary itself.
    from what is there now.
 3. **`--dry-run` first.** `edit change --dry-run` checks the operations without
    applying them. `gen run --dry-run` prices a generation and checks its inputs;
-   nothing starts. `gen run --max-credits <n>` refuses to start when the
-   estimate is higher.
+   nothing starts. A paid run costs the price it quoted, never more.
 4. **Jobs answer a URL; follow it.** Generations and exports answer at once, with
    what they make in `.sequences`. `invideo status <url> … --wait` checks back
    until they are over (`--timeout <s>`, 30 minutes by default, then exit 10; the
@@ -144,7 +143,7 @@ Reading a big edit: `edit show` reads a window (`--mode window --start-seconds
 
 Generating: `gen models <project-url> --query "lip sync" --json` finds a model,
 `gen model <project-url> --model <id> --json` lists its inputs, then
-`gen run <page-url> --model <id> -i prompt="…" --max-credits 50 --json`, then
+`gen run <page-url> --model <id> -i prompt="…" --json`, then
 `status <sequence-url> --wait --json` and
 `notebook show <sequence-url> --out . --json`.
 
@@ -167,8 +166,8 @@ run a model
 (`audio.separate`, `audio.clean`, `video.upscale`, `image.upscale`,
 `video.removeBackground`, `image.removeBackground`). The other `media`
 commands that make a file, like `video.trim`, are free.
-Cap `gen run` and those `media` commands with `--max-credits`; `--dry-run`
-prices them first. `edit export` is free, and changes the project.
+`--dry-run` prices `gen run` and those `media` commands first; each costs the
+price it quoted, never more. `edit export` is free, and changes the project.
 
 ## Working with other agents
 
